@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FROST: Threshold Schnorr Signatures - Interactive Explainer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a25;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-cyan: #06b6d4;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: #2d2d3a;
+            --glow-blue: rgba(59, 130, 246, 0.3);
+            --glow-purple: rgba(139, 92, 246, 0.3);
+            --glow-green: rgba(16, 185, 129, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+            padding: 3rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-content {
+            text-align: center;
+        }
+
+        .rfc-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-tab:hover {
+            border-color: var(--accent-blue);
+            color: var(--text-primary);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border-color: transparent;
+            color: white;
+        }
+
+        /* Section styling */
+        section {
+            padding: 3rem 0;
+            display: none;
+        }
+
+        section.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-title .icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .section-description {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            max-width: 800px;
+        }
+
+        /* Interactive Visualization Area */
+        .visualization-container {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin: 2rem 0;
+            min-height: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Signers Grid */
+        .signers-grid {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 2rem;
+            margin-top: 2rem;
+            position: relative;
+        }
+
+        /* Demo Layout */
+        .demo-layout {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .demo-layout .coordinator {
+            margin-bottom: 3rem;
+        }
+
+        .demo-layout .signers-grid {
+            margin-top: 0;
+        }
+
+        /* Signer Component */
+        .signer {
+            width: 180px;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 10;
+        }
+
+        .signer:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 10px 40px var(--glow-blue);
+        }
+
+        .signer.active {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 30px var(--glow-green);
+        }
+
+        .signer.sending {
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .signer-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .signer-1 .signer-avatar { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .signer-2 .signer-avatar { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .signer-3 .signer-avatar { background: linear-gradient(135deg, #10b981, #059669); }
+        .signer-4 .signer-avatar { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .signer-5 .signer-avatar { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+        .signer-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .signer-role {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .signer-data {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+            text-align: left;
+        }
+
+        .data-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.25rem 0;
+            font-size: 0.8rem;
+        }
+
+        .data-label {
+            color: var(--text-muted);
+        }
+
+        .data-value {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-cyan);
+            font-size: 0.7rem;
+        }
+
+        /* Coordinator */
+        .coordinator {
+            width: 200px;
+            background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+            border: 2px solid var(--accent-purple);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            z-index: 20;
+            box-shadow: 0 0 50px var(--glow-purple);
+            margin: 0 auto 2rem;
+        }
+
+        .coordinator-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        /* Connection Lines (SVG) */
+        .connections-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .connection-line {
+            stroke: var(--border-color);
+            stroke-width: 2;
+            fill: none;
+            stroke-dasharray: 5, 5;
+        }
+
+        .connection-line.active {
+            stroke: var(--accent-blue);
+            stroke-dasharray: none;
+            animation: flowLine 1s linear infinite;
+        }
+
+        @keyframes flowLine {
+            0% { stroke-dashoffset: 20; }
+            100% { stroke-dashoffset: 0; }
+        }
+
+        /* Message Packet Animation */
+        .message-packet {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-blue);
+            border-radius: 50%;
+            z-index: 30;
+            display: none;
+            box-shadow: 0 0 20px var(--accent-blue);
+        }
+
+        .message-packet.commitment {
+            background: var(--accent-green);
+            box-shadow: 0 0 20px var(--accent-green);
+        }
+
+        .message-packet.share {
+            background: var(--accent-orange);
+            box-shadow: 0 0 20px var(--accent-orange);
+        }
+
+        .message-packet.broadcast {
+            background: var(--accent-purple);
+            box-shadow: 0 0 20px var(--accent-purple);
+        }
+
+        /* Coordinator broadcast pulse animation */
+        .coordinator.broadcasting {
+            animation: broadcast-pulse 0.8s ease-in-out;
+        }
+
+        @keyframes broadcast-pulse {
+            0% { transform: scale(1); box-shadow: 0 0 50px var(--glow-purple); }
+            50% { transform: scale(1.05); box-shadow: 0 0 80px var(--accent-purple), 0 0 120px var(--glow-purple); }
+            100% { transform: scale(1); box-shadow: 0 0 50px var(--glow-purple); }
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px var(--glow-blue);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Step Indicator */
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .step.active .step-number {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+        }
+
+        .step.completed .step-number {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        .step-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .step.active .step-label {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .step-connector {
+            width: 40px;
+            height: 2px;
+            background: var(--border-color);
+        }
+
+        .step-connector.completed {
+            background: var(--accent-green);
+        }
+
+        /* Info Panel */
+        .info-panel {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .info-panel h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-panel p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .info-panel code {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg-primary);
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+        }
+
+        /* Log Console */
+        .log-console {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 1.5rem;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+        }
+
+        .log-entry {
+            padding: 0.25rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-timestamp {
+            color: var(--text-muted);
+            margin-right: 0.5rem;
+        }
+
+        .log-type {
+            padding: 0.1rem 0.4rem;
+            border-radius: 0.25rem;
+            font-size: 0.7rem;
+            margin-right: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .log-type.info { background: var(--accent-blue); color: white; }
+        .log-type.success { background: var(--accent-green); color: white; }
+        .log-type.warning { background: var(--accent-orange); color: white; }
+        .log-type.error { background: var(--accent-red); color: white; }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-3px);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon.blue { background: linear-gradient(135deg, var(--accent-blue), #1d4ed8); }
+        .card-icon.purple { background: linear-gradient(135deg, var(--accent-purple), #6d28d9); }
+        .card-icon.green { background: linear-gradient(135deg, var(--accent-green), #059669); }
+        .card-icon.orange { background: linear-gradient(135deg, var(--accent-orange), #d97706); }
+
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Threshold Slider */
+        .threshold-control {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .threshold-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .threshold-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+        }
+
+        .slider-container {
+            position: relative;
+            padding: 1rem 0;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--bg-primary);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--glow-blue);
+        }
+
+        /* Formula Display */
+        .formula-box {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            font-family: 'JetBrains Mono', monospace;
+            overflow-x: auto;
+        }
+
+        .formula {
+            font-size: 1rem;
+            color: var(--accent-cyan);
+            white-space: nowrap;
+        }
+
+        .formula .var {
+            color: var(--accent-orange);
+        }
+
+        .formula .op {
+            color: var(--text-muted);
+        }
+
+        .formula .func {
+            color: var(--accent-purple);
+        }
+
+        /* Ciphersuites Table */
+        .ciphersuites-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+        }
+
+        .ciphersuites-table th,
+        .ciphersuites-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .ciphersuites-table th {
+            background: var(--bg-tertiary);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .ciphersuites-table td {
+            color: var(--text-secondary);
+        }
+
+        .ciphersuites-table tr:hover td {
+            background: var(--bg-tertiary);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge.recommended {
+            background: var(--accent-green);
+            color: white;
+        }
+
+        .badge.eddsa {
+            background: var(--accent-purple);
+            color: white;
+        }
+
+        /* Round Visualization */
+        .round-container {
+            display: grid;
+            grid-template-columns: 1fr 100px 1fr;
+            gap: 2rem;
+            align-items: center;
+            margin: 2rem 0;
+        }
+
+        .round-box {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+
+        .round-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .arrow-line {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            position: relative;
+        }
+
+        .arrow-line::after {
+            content: '';
+            position: absolute;
+            right: -8px;
+            top: -5px;
+            border: 6px solid transparent;
+            border-left-color: var(--accent-purple);
+        }
+
+        .arrow-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 2rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .footer-content a {
+            color: var(--accent-blue);
+            text-decoration: none;
+        }
+
+        .footer-content a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .round-container {
+                grid-template-columns: 1fr;
+            }
+
+            .round-arrow {
+                transform: rotate(90deg);
+            }
+
+            .signers-grid {
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+
+            .signer {
+                width: 140px;
+            }
+        }
+
+        /* Animation Keyframes */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        /* Nonce Display */
+        .nonce-display {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .nonce-item {
+            background: var(--bg-primary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.7rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .nonce-item.hiding {
+            border-left: 3px solid var(--accent-blue);
+        }
+
+        .nonce-item.binding {
+            border-left: 3px solid var(--accent-purple);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <span class="rfc-badge">RFC 9591</span>
+                <h1>FROST Threshold Signatures</h1>
+                <p class="subtitle">
+                    Flexible Round-Optimized Schnorr Threshold Signatures - An interactive visualization
+                    of how multiple signers collaborate to create a single, unforgeable signature.
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-section="overview">Overview</button>
+            <button class="nav-tab" data-section="participants">Participants</button>
+            <button class="nav-tab" data-section="round1">Round 1: Commitments</button>
+            <button class="nav-tab" data-section="round2">Round 2: Signing</button>
+            <button class="nav-tab" data-section="aggregation">Aggregation</button>
+            <button class="nav-tab" data-section="interactive">Interactive Demo</button>
+            <button class="nav-tab" data-section="ciphersuites">Ciphersuites</button>
+        </nav>
+
+        <!-- Overview Section -->
+        <section id="overview" class="active">
+            <h2 class="section-title">
+                <span class="icon">&#x1F9CA;</span>
+                What is FROST?
+            </h2>
+            <p class="section-description">
+                FROST (Flexible Round-Optimized Schnorr Threshold) is a threshold signature scheme where
+                <strong>t-of-n</strong> participants must cooperate to create a valid signature. The resulting
+                signature is indistinguishable from a regular Schnorr signature.
+            </p>
+
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon blue">&#x1F512;</div>
+                    <h3>Threshold Security</h3>
+                    <p>No single party holds the complete private key. At least <em>t</em> participants must
+                    collaborate, preventing any individual from signing alone.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon purple">&#x1F504;</div>
+                    <h3>Two-Round Protocol</h3>
+                    <p>Efficient signing in just two communication rounds: commitment exchange followed by
+                    signature share generation.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon green">&#x2705;</div>
+                    <h3>Standard Verification</h3>
+                    <p>The final signature is a standard Schnorr signature, verifiable with any compatible
+                    Schnorr verification implementation.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon orange">&#x1F3AF;</div>
+                    <h3>Existential Unforgeability</h3>
+                    <p>Provides EUF-CMA security: even with t-1 corrupted participants, adversaries cannot
+                    forge signatures.</p>
+                </div>
+            </div>
+
+            <div class="threshold-control">
+                <div class="threshold-header">
+                    <h3>Threshold Configuration</h3>
+                    <span class="threshold-value"><span id="threshold-t">3</span> of <span id="threshold-n">5</span></span>
+                </div>
+                <div class="slider-container">
+                    <input type="range" id="threshold-slider" min="2" max="5" value="3">
+                </div>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.5rem;">
+                    Adjust the threshold: At least <strong id="threshold-display">3</strong> signers must participate to create a valid signature.
+                </p>
+            </div>
+        </section>
+
+        <!-- Participants Section -->
+        <section id="participants">
+            <h2 class="section-title">
+                <span class="icon">&#x1F465;</span>
+                Participants & Roles
+            </h2>
+            <p class="section-description">
+                FROST involves two types of participants: <strong>Signers</strong> who hold secret key shares
+                and contribute to signature generation, and a <strong>Coordinator</strong> who orchestrates
+                the protocol and aggregates the final signature.
+            </p>
+
+            <div class="visualization-container" style="min-height: 400px;">
+                <div class="signers-grid" style="justify-content: space-between; padding: 0 2rem;">
+                    <div class="signer signer-1">
+                        <div class="signer-avatar">S1</div>
+                        <div class="signer-name">Signer 1</div>
+                        <div class="signer-role">Participant</div>
+                        <div class="signer-data">
+                            <div class="data-item">
+                                <span class="data-label">Key Share</span>
+                                <span class="data-value">sk_1</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="data-label">Public Key</span>
+                                <span class="data-value">PK_1</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="signer signer-2">
+                        <div class="signer-avatar">S2</div>
+                        <div class="signer-name">Signer 2</div>
+                        <div class="signer-role">Participant</div>
+                        <div class="signer-data">
+                            <div class="data-item">
+                                <span class="data-label">Key Share</span>
+                                <span class="data-value">sk_2</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="data-label">Public Key</span>
+                                <span class="data-value">PK_2</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="signer signer-3">
+                        <div class="signer-avatar">S3</div>
+                        <div class="signer-name">Signer 3</div>
+                        <div class="signer-role">Participant</div>
+                        <div class="signer-data">
+                            <div class="data-item">
+                                <span class="data-label">Key Share</span>
+                                <span class="data-value">sk_3</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="data-label">Public Key</span>
+                                <span class="data-value">PK_3</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: center; margin-top: 3rem;">
+                    <div style="text-align: center; max-width: 300px;">
+                        <div class="coordinator-icon" style="margin: 0 auto 1rem;">&#x1F3AF;</div>
+                        <h3 style="margin-bottom: 0.5rem;">Coordinator</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                            Orchestrates the protocol, collects commitments and shares,
+                            aggregates the final signature.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <h3>&#x1F4A1; Key Distribution</h3>
+                <p>
+                    Each signer receives their secret key share through <strong>Shamir's Secret Sharing</strong>
+                    during the Distributed Key Generation (DKG) ceremony. The complete private key is never
+                    reconstructed - only signature shares are combined.
+                </p>
+            </div>
+        </section>
+
+        <!-- Round 1 Section -->
+        <section id="round1">
+            <h2 class="section-title">
+                <span class="icon">1&#xFE0F;&#x20E3;</span>
+                Round 1: Commitment Phase
+            </h2>
+            <p class="section-description">
+                In the first round, each signer generates cryptographic nonces and sends commitments
+                to the Coordinator. These commitments ensure the protocol's security by binding signers
+                to their random values before seeing the message.
+            </p>
+
+            <div class="round-container">
+                <div class="round-box">
+                    <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="font-size: 1.5rem;">&#x1F3B2;</span> Nonce Generation
+                    </h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                        Each signer generates two random nonces using secure randomness combined with their secret key:
+                    </p>
+                    <div class="nonce-display">
+                        <div class="nonce-item hiding">
+                            hiding_nonce (d)
+                        </div>
+                        <div class="nonce-item binding">
+                            binding_nonce (e)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="round-arrow">
+                    <div class="arrow-line"></div>
+                    <span class="arrow-label">Generate</span>
+                </div>
+
+                <div class="round-box">
+                    <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="font-size: 1.5rem;">&#x1F4E4;</span> Commitment
+                    </h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                        Compute public commitments and send to Coordinator:
+                    </p>
+                    <div class="nonce-display">
+                        <div class="nonce-item hiding">
+                            D = d * G
+                        </div>
+                        <div class="nonce-item binding">
+                            E = e * G
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="formula-box">
+                <div class="formula">
+                    <span class="func">nonce_generate</span><span class="op">(</span><span class="var">sk</span><span class="op">) → (</span><span class="var">d</span><span class="op">, </span><span class="var">D</span><span class="op">, </span><span class="var">e</span><span class="op">, </span><span class="var">E</span><span class="op">)</span>
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.75rem;">
+                    where d, e are secret scalars and D, E are the corresponding elliptic curve points (commitments)
+                </p>
+            </div>
+
+            <div class="info-panel">
+                <h3>&#x26A0;&#xFE0F; Security Note</h3>
+                <p>
+                    Nonces must <strong>never be reused</strong>. The hiding and binding nonces are deleted
+                    immediately after generating the signature share. Reusing nonces can lead to complete
+                    key recovery by an attacker.
+                </p>
+            </div>
+        </section>
+
+        <!-- Round 2 Section -->
+        <section id="round2">
+            <h2 class="section-title">
+                <span class="icon">2&#xFE0F;&#x20E3;</span>
+                Round 2: Signature Generation
+            </h2>
+            <p class="section-description">
+                The Coordinator broadcasts the message and all commitments to participating signers.
+                Each signer then computes their signature share using their secret key share and nonces.
+            </p>
+
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon blue">&#x1F4DD;</div>
+                    <h3>1. Receive Message</h3>
+                    <p>Coordinator sends the message <code>m</code> and the complete commitment list
+                    <code>[(i, D_i, E_i)]</code> to all signers.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon purple">&#x1F522;</div>
+                    <h3>2. Compute Binding Factor</h3>
+                    <p>Each signer computes binding factors from the commitment list to prevent
+                    manipulation attacks.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon green">&#x2795;</div>
+                    <h3>3. Group Commitment</h3>
+                    <p>Calculate the combined group commitment <code>R</code> from all individual
+                    commitments.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon orange">&#x270D;&#xFE0F;</div>
+                    <h3>4. Signature Share</h3>
+                    <p>Generate signature share <code>z_i</code> using Lagrange interpolation
+                    and the challenge.</p>
+                </div>
+            </div>
+
+            <div class="formula-box">
+                <div class="formula" style="margin-bottom: 1rem;">
+                    <span class="var">&#x03C1;</span><span class="op">_i = </span><span class="func">H</span><span class="op">(</span><span class="var">i</span><span class="op">, </span><span class="var">m</span><span class="op">, </span><span class="var">commitment_list</span><span class="op">)</span>
+                    <span style="color: var(--text-muted); margin-left: 1rem;">// binding factor</span>
+                </div>
+                <div class="formula" style="margin-bottom: 1rem;">
+                    <span class="var">R</span><span class="op"> = &#x2211; (</span><span class="var">D</span><span class="op">_i + </span><span class="var">&#x03C1;</span><span class="op">_i * </span><span class="var">E</span><span class="op">_i)</span>
+                    <span style="color: var(--text-muted); margin-left: 1rem;">// group commitment</span>
+                </div>
+                <div class="formula" style="margin-bottom: 1rem;">
+                    <span class="var">c</span><span class="op"> = </span><span class="func">H</span><span class="op">(</span><span class="var">R</span><span class="op">, </span><span class="var">PK</span><span class="op">, </span><span class="var">m</span><span class="op">)</span>
+                    <span style="color: var(--text-muted); margin-left: 1rem;">// challenge</span>
+                </div>
+                <div class="formula">
+                    <span class="var">z</span><span class="op">_i = </span><span class="var">d</span><span class="op">_i + (</span><span class="var">e</span><span class="op">_i * </span><span class="var">&#x03C1;</span><span class="op">_i) + (</span><span class="var">&#x03BB;</span><span class="op">_i * </span><span class="var">sk</span><span class="op">_i * </span><span class="var">c</span><span class="op">)</span>
+                    <span style="color: var(--text-muted); margin-left: 1rem;">// signature share</span>
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <h3>&#x1F9EE; Lagrange Coefficient</h3>
+                <p>
+                    The <code>&#x03BB;_i</code> value is the Lagrange interpolation coefficient, allowing
+                    signature shares to be combined correctly. It's computed as:<br>
+                    <code>&#x03BB;_i = &#x220F;(j / (j - i))</code> for all j &#x2260; i in the participant set.
+                </p>
+            </div>
+        </section>
+
+        <!-- Aggregation Section -->
+        <section id="aggregation">
+            <h2 class="section-title">
+                <span class="icon">&#x1F3C1;</span>
+                Signature Aggregation
+            </h2>
+            <p class="section-description">
+                The Coordinator collects all signature shares and combines them into the final Schnorr
+                signature. Before releasing the signature, verification should be performed.
+            </p>
+
+            <div class="visualization-container" style="min-height: 350px;">
+                <div style="display: flex; justify-content: center; align-items: center; gap: 2rem; flex-wrap: wrap; padding: 2rem;">
+                    <div style="text-align: center;">
+                        <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                            <div class="signer signer-1" style="width: 100px; padding: 1rem;">
+                                <div class="signer-avatar" style="width: 40px; height: 40px; font-size: 1rem;">z1</div>
+                            </div>
+                            <div class="signer signer-2" style="width: 100px; padding: 1rem;">
+                                <div class="signer-avatar" style="width: 40px; height: 40px; font-size: 1rem;">z2</div>
+                            </div>
+                            <div class="signer signer-3" style="width: 100px; padding: 1rem;">
+                                <div class="signer-avatar" style="width: 40px; height: 40px; font-size: 1rem;">z3</div>
+                            </div>
+                        </div>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">Signature Shares</p>
+                    </div>
+
+                    <div style="font-size: 2rem; color: var(--accent-purple);">&#x2192;</div>
+
+                    <div style="text-align: center;">
+                        <div style="background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+                                    width: 120px; height: 120px; border-radius: 1rem; display: flex;
+                                    align-items: center; justify-content: center; margin: 0 auto;">
+                            <span style="font-size: 2rem; color: white;">&#x2211;</span>
+                        </div>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 1rem;">Aggregation</p>
+                    </div>
+
+                    <div style="font-size: 2rem; color: var(--accent-purple);">&#x2192;</div>
+
+                    <div style="text-align: center;">
+                        <div style="background: linear-gradient(135deg, var(--accent-green), #059669);
+                                    padding: 1.5rem 2rem; border-radius: 1rem;">
+                            <div style="font-family: 'JetBrains Mono', monospace; color: white;">
+                                <div>(R, z)</div>
+                            </div>
+                        </div>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 1rem;">Final Signature</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="formula-box">
+                <div class="formula" style="margin-bottom: 1rem;">
+                    <span class="var">z</span><span class="op"> = &#x2211; </span><span class="var">z</span><span class="op">_i</span>
+                    <span style="color: var(--text-muted); margin-left: 2rem;">// sum all signature shares</span>
+                </div>
+                <div class="formula">
+                    <span class="var">&#x03C3;</span><span class="op"> = (</span><span class="var">R</span><span class="op">, </span><span class="var">z</span><span class="op">)</span>
+                    <span style="color: var(--text-muted); margin-left: 2rem;">// final Schnorr signature</span>
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <h3>&#x2705; Verification</h3>
+                <p>
+                    The final signature <code>(R, z)</code> is verified using standard Schnorr verification:<br>
+                    <code style="display: block; margin-top: 0.5rem;">z * G == R + c * PK</code><br>
+                    where <code>c = H(R, PK, m)</code> is the challenge.
+                </p>
+            </div>
+        </section>
+
+        <!-- Interactive Demo Section -->
+        <section id="interactive">
+            <h2 class="section-title">
+                <span class="icon">&#x1F3AE;</span>
+                Interactive Demo
+            </h2>
+            <p class="section-description">
+                Watch the FROST protocol in action. Click "Start Signing" to see how signers exchange
+                commitments and generate signature shares.
+            </p>
+
+            <div class="step-indicator">
+                <div class="step" id="step-idle">
+                    <span class="step-number">0</span>
+                    <span class="step-label">Idle</span>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step" id="step-commit">
+                    <span class="step-number">1</span>
+                    <span class="step-label">Commitments</span>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step" id="step-sign">
+                    <span class="step-number">2</span>
+                    <span class="step-label">Signing</span>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step" id="step-aggregate">
+                    <span class="step-number">3</span>
+                    <span class="step-label">Aggregate</span>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step" id="step-done">
+                    <span class="step-number">&#x2713;</span>
+                    <span class="step-label">Complete</span>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" id="btn-start">
+                    <span>&#x25B6;</span> Start Signing
+                </button>
+                <button class="btn btn-secondary" id="btn-reset">
+                    <span>&#x21BB;</span> Reset
+                </button>
+            </div>
+
+            <div class="visualization-container" id="demo-container">
+                <svg class="connections-svg" id="connections-svg">
+                    <!-- Lines drawn by JS -->
+                </svg>
+
+                <div class="demo-layout">
+                    <div class="coordinator" id="coordinator">
+                        <div class="coordinator-icon">&#x1F3AF;</div>
+                        <div class="signer-name">Coordinator</div>
+                        <div class="signer-role">Aggregator</div>
+                        <div class="signer-data" id="coordinator-data" style="display: none;">
+                            <div class="data-item">
+                                <span class="data-label">Commits</span>
+                                <span class="data-value" id="coord-commits">0/3</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="data-label">Shares</span>
+                                <span class="data-value" id="coord-shares">0/3</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="signers-grid" id="demo-signers">
+                    <div class="signer signer-1" id="signer-1" data-id="1">
+                        <div class="signer-avatar">S1</div>
+                        <div class="signer-name">Signer 1</div>
+                        <div class="signer-role">Participant</div>
+                        <div class="signer-data">
+                            <div class="data-item">
+                                <span class="data-label">Status</span>
+                                <span class="data-value" id="s1-status">Idle</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="data-label">Nonces</span>
+                                <span class="data-value" id="s1-nonce">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="signer signer-2" id="signer-2" data-id="2">
+                        <div class="signer-avatar">S2</div>
+                        <div class="signer-name">Signer 2</div>
+                        <div class="signer-role">Participant</div>
+                        <div class="signer-data">
+                            <div class="data-item">
+                                <span class="data-label">Status</span>
+                                <span class="data-value" id="s2-status">Idle</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="data-label">Nonces</span>
+                                <span class="data-value" id="s2-nonce">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="signer signer-3" id="signer-3" data-id="3">
+                        <div class="signer-avatar">S3</div>
+                        <div class="signer-name">Signer 3</div>
+                        <div class="signer-role">Participant</div>
+                        <div class="signer-data">
+                            <div class="data-item">
+                                <span class="data-label">Status</span>
+                                <span class="data-value" id="s3-status">Idle</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="data-label">Nonces</span>
+                                <span class="data-value" id="s3-nonce">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+
+                <!-- Message packets for animation -->
+                <div class="message-packet" id="packet-1"></div>
+                <div class="message-packet" id="packet-2"></div>
+                <div class="message-packet" id="packet-3"></div>
+                <!-- Broadcast packets (coordinator to signers) -->
+                <div class="message-packet" id="broadcast-1"></div>
+                <div class="message-packet" id="broadcast-2"></div>
+                <div class="message-packet" id="broadcast-3"></div>
+            </div>
+
+            <div class="log-console" id="log-console">
+                <div class="log-entry">
+                    <span class="log-timestamp">[00:00:00]</span>
+                    <span class="log-type info">INIT</span>
+                    <span>FROST demo initialized. Click "Start Signing" to begin.</span>
+                </div>
+            </div>
+
+            <div class="info-panel" id="current-step-info">
+                <h3>&#x1F4CB; Current Step</h3>
+                <p id="step-description">
+                    The demo is ready. Three signers will collaborate with the Coordinator to produce
+                    a threshold signature. Watch as commitments and signature shares flow through the network.
+                </p>
+            </div>
+        </section>
+
+        <!-- Ciphersuites Section -->
+        <section id="ciphersuites">
+            <h2 class="section-title">
+                <span class="icon">&#x1F510;</span>
+                Ciphersuites
+            </h2>
+            <p class="section-description">
+                RFC 9591 defines five ciphersuites for different elliptic curves and hash functions.
+                Choose based on your compatibility requirements and security preferences.
+            </p>
+
+            <table class="ciphersuites-table">
+                <thead>
+                    <tr>
+                        <th>Ciphersuite</th>
+                        <th>Curve</th>
+                        <th>Hash</th>
+                        <th>Use Case</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>FROST(ristretto255, SHA-512)</code></td>
+                        <td>ristretto255</td>
+                        <td>SHA-512</td>
+                        <td>General purpose</td>
+                        <td><span class="badge recommended">Recommended</span></td>
+                    </tr>
+                    <tr>
+                        <td><code>FROST(Ed25519, SHA-512)</code></td>
+                        <td>Ed25519</td>
+                        <td>SHA-512</td>
+                        <td>EdDSA compatibility</td>
+                        <td><span class="badge eddsa">EdDSA</span></td>
+                    </tr>
+                    <tr>
+                        <td><code>FROST(Ed448, SHAKE256)</code></td>
+                        <td>Ed448</td>
+                        <td>SHAKE256</td>
+                        <td>EdDSA compatibility</td>
+                        <td><span class="badge eddsa">EdDSA</span></td>
+                    </tr>
+                    <tr>
+                        <td><code>FROST(P-256, SHA-256)</code></td>
+                        <td>P-256 (secp256r1)</td>
+                        <td>SHA-256</td>
+                        <td>NIST compliance</td>
+                        <td>ECDSA compatible curve</td>
+                    </tr>
+                    <tr>
+                        <td><code>FROST(secp256k1, SHA-256)</code></td>
+                        <td>secp256k1</td>
+                        <td>SHA-256</td>
+                        <td>Bitcoin/Ethereum</td>
+                        <td>Blockchain compatible</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>Domain Separation</h3>
+                    <p>Each ciphersuite uses domain-separated hash functions (H1-H5) to prevent
+                    cross-protocol attacks and ensure cryptographic isolation.</p>
+                </div>
+                <div class="card">
+                    <h3>Serialization</h3>
+                    <p>Group elements and scalars are serialized in a ciphersuite-specific manner,
+                    ensuring interoperability within the same ciphersuite.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <p>
+                    Interactive visualization of
+                    <a href="https://datatracker.ietf.org/doc/rfc9591/" target="_blank">RFC 9591: FROST</a>
+                </p>
+                <p style="margin-top: 0.5rem; font-size: 0.875rem;">
+                    FROST: Flexible Round-Optimized Schnorr Threshold Signatures
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Navigation
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.section).classList.add('active');
+            });
+        });
+
+        // Threshold slider
+        const thresholdSlider = document.getElementById('threshold-slider');
+        thresholdSlider.addEventListener('input', (e) => {
+            const t = e.target.value;
+            document.getElementById('threshold-t').textContent = t;
+            document.getElementById('threshold-display').textContent = t;
+        });
+
+        // Interactive Demo
+        class FrostDemo {
+            constructor() {
+                this.state = 'idle';
+                this.commitments = 0;
+                this.shares = 0;
+                this.logCounter = 0;
+
+                this.btnStart = document.getElementById('btn-start');
+                this.btnReset = document.getElementById('btn-reset');
+                this.logConsole = document.getElementById('log-console');
+
+                this.btnStart.addEventListener('click', () => this.start());
+                this.btnReset.addEventListener('click', () => this.reset());
+
+                this.signerColors = ['#3b82f6', '#8b5cf6', '#10b981'];
+            }
+
+            log(message, type = 'info') {
+                this.logCounter++;
+                const time = String(Math.floor(this.logCounter / 60)).padStart(2, '0') + ':' +
+                            String(Math.floor(this.logCounter % 60)).padStart(2, '0') + ':' +
+                            String((this.logCounter * 10) % 60).padStart(2, '0');
+
+                const entry = document.createElement('div');
+                entry.className = 'log-entry';
+                entry.innerHTML = `
+                    <span class="log-timestamp">[${time}]</span>
+                    <span class="log-type ${type}">${type.toUpperCase()}</span>
+                    <span>${message}</span>
+                `;
+                this.logConsole.appendChild(entry);
+                this.logConsole.scrollTop = this.logConsole.scrollHeight;
+            }
+
+            setStep(step) {
+                document.querySelectorAll('.step').forEach(s => {
+                    s.classList.remove('active', 'completed');
+                });
+
+                const steps = ['idle', 'commit', 'sign', 'aggregate', 'done'];
+                const currentIndex = steps.indexOf(step);
+
+                steps.forEach((s, i) => {
+                    const el = document.getElementById(`step-${s}`);
+                    if (i < currentIndex) {
+                        el.classList.add('completed');
+                    } else if (i === currentIndex) {
+                        el.classList.add('active');
+                    }
+                });
+
+                // Update step connectors
+                document.querySelectorAll('.step-connector').forEach((c, i) => {
+                    if (i < currentIndex) {
+                        c.classList.add('completed');
+                    } else {
+                        c.classList.remove('completed');
+                    }
+                });
+            }
+
+            updateDescription(text) {
+                document.getElementById('step-description').textContent = text;
+            }
+
+            async animateSigner(id, status, nonce) {
+                const signer = document.getElementById(`signer-${id}`);
+                const statusEl = document.getElementById(`s${id}-status`);
+                const nonceEl = document.getElementById(`s${id}-nonce`);
+
+                signer.classList.add('active', 'sending');
+                statusEl.textContent = status;
+                if (nonce) nonceEl.textContent = nonce;
+
+                await this.delay(500);
+                signer.classList.remove('sending');
+            }
+
+            async animatePacket(fromId, toCoord, type = 'commitment') {
+                const packet = document.getElementById(`packet-${fromId}`);
+                const signer = document.getElementById(`signer-${fromId}`);
+                const coordinator = document.getElementById('coordinator');
+
+                const signerRect = signer.getBoundingClientRect();
+                const coordRect = coordinator.getBoundingClientRect();
+                const containerRect = document.getElementById('demo-container').getBoundingClientRect();
+
+                const startX = signerRect.left + signerRect.width / 2 - containerRect.left;
+                const startY = signerRect.top - containerRect.top;
+                const endX = coordRect.left + coordRect.width / 2 - containerRect.left;
+                const endY = coordRect.top + coordRect.height - containerRect.top;
+
+                packet.className = `message-packet ${type}`;
+                packet.style.display = 'block';
+                packet.style.left = startX - 10 + 'px';
+                packet.style.top = startY + 'px';
+
+                await this.delay(50);
+
+                packet.style.transition = 'all 0.6s ease-in-out';
+                packet.style.left = endX - 10 + 'px';
+                packet.style.top = endY + 'px';
+
+                await this.delay(600);
+                packet.style.display = 'none';
+                packet.style.transition = '';
+            }
+
+            async animateBroadcast() {
+                const coordinator = document.getElementById('coordinator');
+                const containerRect = document.getElementById('demo-container').getBoundingClientRect();
+                const coordRect = coordinator.getBoundingClientRect();
+
+                // Pulse the coordinator
+                coordinator.classList.add('broadcasting');
+
+                // Start position (bottom of coordinator)
+                const startX = coordRect.left + coordRect.width / 2 - containerRect.left;
+                const startY = coordRect.top + coordRect.height - containerRect.top;
+
+                // Animate packets to all 3 signers simultaneously
+                const animations = [];
+                for (let i = 1; i <= 3; i++) {
+                    const packet = document.getElementById(`broadcast-${i}`);
+                    const signer = document.getElementById(`signer-${i}`);
+                    const signerRect = signer.getBoundingClientRect();
+
+                    const endX = signerRect.left + signerRect.width / 2 - containerRect.left;
+                    const endY = signerRect.top - containerRect.top;
+
+                    packet.className = 'message-packet broadcast';
+                    packet.style.display = 'block';
+                    packet.style.left = startX - 10 + 'px';
+                    packet.style.top = startY + 'px';
+
+                    animations.push({ packet, endX, endY });
+                }
+
+                await this.delay(50);
+
+                // Animate all packets simultaneously
+                for (const { packet, endX, endY } of animations) {
+                    packet.style.transition = 'all 0.7s ease-out';
+                    packet.style.left = endX - 10 + 'px';
+                    packet.style.top = endY + 'px';
+                }
+
+                await this.delay(700);
+
+                // Hide all broadcast packets
+                for (let i = 1; i <= 3; i++) {
+                    const packet = document.getElementById(`broadcast-${i}`);
+                    packet.style.display = 'none';
+                    packet.style.transition = '';
+                }
+
+                coordinator.classList.remove('broadcasting');
+
+                // Briefly highlight all signers receiving the broadcast
+                for (let i = 1; i <= 3; i++) {
+                    const signer = document.getElementById(`signer-${i}`);
+                    signer.classList.add('active');
+                    document.getElementById(`s${i}-status`).textContent = 'Received';
+                }
+            }
+
+            delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            generateNonce() {
+                return Math.random().toString(16).substr(2, 6);
+            }
+
+            async start() {
+                if (this.state !== 'idle') return;
+
+                this.btnStart.disabled = true;
+                this.state = 'running';
+                document.getElementById('coordinator-data').style.display = 'block';
+
+                // Round 1: Commitments
+                this.setStep('commit');
+                this.updateDescription('Round 1: Each signer generates random nonces and computes commitments (D, E). These commitments are sent to the Coordinator.');
+                this.log('Starting FROST signing protocol...', 'info');
+                await this.delay(500);
+
+                for (let i = 1; i <= 3; i++) {
+                    const nonce = this.generateNonce();
+                    this.log(`Signer ${i}: Generating nonces...`, 'info');
+                    await this.animateSigner(i, 'Generating', 'd=' + nonce);
+                    await this.delay(300);
+
+                    this.log(`Signer ${i}: Sending commitment (D_${i}, E_${i}) to Coordinator`, 'info');
+                    await this.animatePacket(i, true, 'commitment');
+
+                    this.commitments++;
+                    document.getElementById('coord-commits').textContent = `${this.commitments}/3`;
+                    document.getElementById(`s${i}-status`).textContent = 'Committed';
+                    await this.delay(200);
+                }
+
+                this.log('Coordinator: All commitments received', 'success');
+                await this.delay(500);
+
+                // Round 2: Signing
+                this.setStep('sign');
+                this.updateDescription('Round 2: The Coordinator broadcasts the message and commitment list. Each signer computes their signature share using their secret key.');
+                this.log('Coordinator: Broadcasting message and commitment list...', 'info');
+
+                // Visual broadcast animation
+                await this.animateBroadcast();
+                this.log('All signers received message and commitment list', 'success');
+                await this.delay(300);
+
+                for (let i = 1; i <= 3; i++) {
+                    this.log(`Signer ${i}: Computing binding factor and signature share...`, 'info');
+                    await this.animateSigner(i, 'Signing', 'z_' + i);
+                    await this.delay(400);
+
+                    this.log(`Signer ${i}: Sending signature share z_${i} to Coordinator`, 'info');
+                    await this.animatePacket(i, true, 'share');
+
+                    this.shares++;
+                    document.getElementById('coord-shares').textContent = `${this.shares}/3`;
+                    document.getElementById(`s${i}-status`).textContent = 'Signed';
+                    document.getElementById(`s${i}-nonce`).textContent = 'deleted';
+                    await this.delay(200);
+                }
+
+                this.log('Coordinator: All signature shares received', 'success');
+                await this.delay(500);
+
+                // Aggregation
+                this.setStep('aggregate');
+                this.updateDescription('Aggregation: The Coordinator combines all signature shares by simple addition to produce the final signature (R, z).');
+                this.log('Coordinator: Aggregating signature shares: z = z_1 + z_2 + z_3', 'info');
+                await this.delay(800);
+
+                this.log('Coordinator: Computing final signature (R, z)', 'info');
+                await this.delay(500);
+
+                this.log('Coordinator: Verifying signature... z*G == R + c*PK', 'info');
+                await this.delay(600);
+
+                // Complete
+                this.setStep('done');
+                this.updateDescription('Complete! The final Schnorr signature (R, z) has been generated and verified. It can now be verified by anyone using the group public key PK.');
+                this.log('Signature verified successfully!', 'success');
+                this.log('FROST signing protocol complete. Final signature: (R, z)', 'success');
+
+                for (let i = 1; i <= 3; i++) {
+                    document.getElementById(`s${i}-status`).textContent = 'Complete';
+                }
+
+                this.state = 'done';
+            }
+
+            reset() {
+                this.state = 'idle';
+                this.commitments = 0;
+                this.shares = 0;
+                this.logCounter = 0;
+
+                this.btnStart.disabled = false;
+
+                // Reset signers
+                for (let i = 1; i <= 3; i++) {
+                    const signer = document.getElementById(`signer-${i}`);
+                    signer.classList.remove('active', 'sending');
+                    document.getElementById(`s${i}-status`).textContent = 'Idle';
+                    document.getElementById(`s${i}-nonce`).textContent = '-';
+                }
+
+                // Reset coordinator
+                document.getElementById('coordinator-data').style.display = 'none';
+                document.getElementById('coord-commits').textContent = '0/3';
+                document.getElementById('coord-shares').textContent = '0/3';
+
+                // Reset steps
+                this.setStep('idle');
+
+                // Reset log
+                this.logConsole.innerHTML = `
+                    <div class="log-entry">
+                        <span class="log-timestamp">[00:00:00]</span>
+                        <span class="log-type info">INIT</span>
+                        <span>FROST demo initialized. Click "Start Signing" to begin.</span>
+                    </div>
+                `;
+
+                // Reset description
+                this.updateDescription('The demo is ready. Three signers will collaborate with the Coordinator to produce a threshold signature. Watch as commitments and signature shares flow through the network.');
+
+                // Hide packets
+                for (let i = 1; i <= 3; i++) {
+                    document.getElementById(`packet-${i}`).style.display = 'none';
+                    document.getElementById(`broadcast-${i}`).style.display = 'none';
+                }
+
+                // Reset coordinator state
+                document.getElementById('coordinator').classList.remove('broadcasting');
+            }
+        }
+
+        // Initialize demo
+        const demo = new FrostDemo();
+    </script>
+</body>
+</html>
